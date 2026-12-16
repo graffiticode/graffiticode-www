@@ -97,16 +97,22 @@ To reuse an item's content in a new request, call get_spec(item_id) and pass
 the English description to create_item. Do not pass language-private code or
 raw item IDs across languages.
 
-## Free-Plan Access (no credential required)
+## Access Without an Account (no credential required)
 
 ${FREE_PLAN.note}
 
-- Call ${MCP_ENDPOINT} with no Authorization header to use the free plan.
+- Call ${MCP_ENDPOINT} with no Authorization header to try it without an account.
 - Your work is scoped to your MCP session (forwarded as ${FREE_PLAN.sessionHeader}).
 - Unclaimed items are kept for ${FREE_PLAN.itemTtlHours} hours.
 - To save items permanently, follow the claim_url returned by create_item /
   update_item, or sign in at ${CONSOLE_URL}. Email sign-in is available — no
   Ethereum wallet required.
+
+## Pricing
+
+Saving trial work through its save link needs no paid plan. Creating and
+editing items in an account needs a paid plan, from $10 a month. Current
+plans and rates: ${GET_STARTED.pricing.link.href}
 
 ## Languages
 
@@ -133,7 +139,7 @@ const mcpJson = {
   transport: MCP_CONNECTION.transport,
   ...MCP_CONNECTION.config,
   site: SITE_URL,
-  description: `${POSITIONING.short} ${POSITIONING.subtext} No credential is required to try it — call the endpoint with no Authorization header (free plan).`,
+  description: `${POSITIONING.short} ${POSITIONING.subtext} No credential is required to try it — call the endpoint with no Authorization header; no account is needed.`,
   tools: TOOLS.map((t) => t.name),
   getting_started: GET_STARTED.agentSteps,
   free_plan: {
@@ -143,6 +149,7 @@ const mcpJson = {
     claim: 'Follow the claim_url returned by create_item / update_item to save items permanently.',
   },
   console_url: CONSOLE_URL,
+  pricing_url: GET_STARTED.pricing.link.href,
   start_url: START_URL,
   forum_url: FORUM_URL,
   github_url: GITHUB_URL,

@@ -142,7 +142,7 @@ export const GET_STARTED = {
   connectionIntro: 'Connect Graffiticode to the AI assistant you already use, then describe what you want to make.',
   connectionSteps: [
     { title: 'Add Graffiticode', body: 'In ChatGPT, add the Graffiticode plugin. In Claude, add the Graffiticode connector. Everywhere else, paste the server URL below into your assistant’s connector settings. If it asks for a transport, choose Streamable HTTP.' },
-    { title: 'Try it without an account', body: 'For the free plan, choose no authentication when your assistant asks. You don’t need an API key to start.' },
+    { title: 'Try it without an account', body: 'Choose no authentication when your assistant asks. You don’t need an account or an API key to start.' },
     { title: 'Describe what you want', body: 'Choose an example above or describe your own idea. Ask your assistant for changes to refine the result.' },
   ],
   agentSteps: [
@@ -152,6 +152,12 @@ export const GET_STARTED = {
     { tool: 'update_item', instruction: 'Pass item_id and a plain-English modification, then render_item again to show the change.' },
   ],
   retention: `Trying it without an account? Your work is kept for ${FREE_PLAN.itemTtlHours} hours. Open the save link your assistant provides within ${FREE_PLAN.claimJwtTtlHours} hours and sign in to keep it.`,
+  // Offer line beside the retention note. "Plans from", never "Save from":
+  // saving trial work through its save link needs no paid plan.
+  pricing: {
+    text: 'Plans from $10 a month.',
+    link: { label: 'View pricing', href: `${CONSOLE_URL}/pricing`, external: true },
+  },
 }
 
 export const MCP_CONNECTION = {
@@ -161,7 +167,7 @@ export const MCP_CONNECTION = {
 
 /** The plan ladder, low to high. A union so an audience can't name a plan that
  * doesn't exist — a typo is a compile error, not a silently empty grid. */
-export type PricingPlanName = 'Bronze' | 'Silver' | 'Gold' | 'Platinum'
+export type PricingPlanName = 'Tin' | 'Bronze' | 'Silver' | 'Gold'
 
 export interface PricingPlan {
   /** Display name, e.g. "Bronze", "Silver". */
@@ -213,7 +219,7 @@ export interface PricingCta {
 /**
  * Usage-based pricing.
  *
- * SOURCE OF TRUTH: console/src/lib/plans-config.ts (`PLANS`). Every number
+ * SOURCE OF TRUTH: graffiticode-app packages/core/src/lib/plans-config.ts (`PLANS`) and the console /pricing page. Every number
  * below — base price, includedItems, overageRatePerItem, display name — is a
  * HAND-MAINTAINED COPY of that file. This repo cannot import it, so the copy
  * will silently drift the next time pricing moves: when a plan changes there,
@@ -237,20 +243,23 @@ export const PRICING = {
   billableUnit: 'successful item',
   plans: [
     {
-      // Named "Free" until pay-as-you-go landed; still the same $0 tier (internal
-      // id `demo`). `free: true` keeps the zero-cost signal prominent — the word
-      // "free" doing that job is why the console kept it in the Bronze copy too.
-      name: 'Bronze',
-      listPrice: 10,
+      // A signed-in account without a paid subscription (internal tier `free`).
+      // Mirrors the console's /pricing Tin row; creating and editing need a paid plan.
+      name: 'Tin',
       monthlyBase: 0,
-      includedItems: 25,
-      // DELIBERATELY dearer per item than Silver's $0.20. Pay-as-you-go is the
-      // bridge past the 25-item wall, not a cheaper substitute for a
-      // subscription. If the page ever shows a per-item ladder, this inversion
-      // is intentional — do not "correct" it.
-      additionalItem: 0.4,
+      includedItems: 0,
+      additionalItem: null,
       free: true,
-      note: 'The on-ramp — the first 25 items each month are free, with no credit card. A card is required only to create additional items, along with a monthly spend cap; move to Silver when volume makes the flat rate cheaper.',
+      note: 'Without a subscription: view, rename, mark and publish your items and items shared with you. Creating, copying, sharing and editing items needs a paid plan.',
+    },
+    {
+      // Internal id `demo`: a $10 monthly subscription since 2026-12-16.
+      name: 'Bronze',
+      monthlyBase: 10,
+      includedItems: 25,
+      // Dearer per additional item than Silver's $0.20 by design.
+      additionalItem: 0.4,
+      note: '$10 a month for 25 items, then $0.40 for each additional item.',
     },
     {
       name: 'Silver',
@@ -265,13 +274,6 @@ export const PRICING = {
       includedItems: 10_000,
       additionalItem: 0.1,
       note: 'Cheaper than Silver above ~5,000 items/mo — $0.10/item.',
-    },
-    {
-      name: 'Platinum',
-      monthlyBase: 10_000,
-      includedItems: 200_000,
-      additionalItem: 0.05,
-      note: 'Our lowest per-item rate at $0.05, for sustained high volume — cheaper than Gold above ~100,000 items/mo.',
     },
   ] as PricingPlan[],
   /** What every plan carries, whatever the volume. Prose lives here, not in JSX. */
@@ -306,15 +308,15 @@ export const PRICING = {
   } satisfies PricingSection,
   eyebrow: 'Pricing',
   title: 'Create with agent-driven tools',
-  lead: 'Connect an agent and start creating — no credential, no credit card. Your first 25 items each month are free; past that you pay per successful item, at a flat rate that falls as volume grows.',
+  lead: 'Try it without an account — no credential, no credit card. Work made that way is kept for 48 hours unless you save it to your account. Creating and editing in your account needs a paid plan, from $10 a month.',
   principles: [
     {
       title: 'Billed per successful item',
       body: 'A successful item is a create request that returns a compiled, valid result. If it doesn\u2019t produce something that works, you don\u2019t pay for it.',
     },
     {
-      title: 'Free to start, capped by you',
-      body: 'Your first 25 items each month are free, and need no credit card at all. A card is required only to create additional items — and only alongside a monthly spend cap, so you can never be billed more than you chose.',
+      title: 'Free to try',
+      body: 'Create and preview items from your AI assistant without signing in. To keep one, open its save link and sign in; saving it needs no paid plan.',
     },
     {
       title: 'Iteration & reads are free',
@@ -322,12 +324,12 @@ export const PRICING = {
     },
   ] satisfies PricingPrinciple[],
   plansHeading: 'Plans',
-  plansIntro: 'Each paid plan is a flat per-item rate with a monthly minimum — the included bucket is priced at the same rate as additional items, so there\u2019s no penalty for going over. Move up a plan exactly when it lowers your per-item cost. Bronze\u2019s pay-as-you-go rate is higher by design: it\u2019s the bridge past the first 25 items, not a way to stay below a subscription.',
+  plansIntro: 'Each paid plan has a monthly fee that includes a number of items. Items above that allowance cost the plan\u2019s rate for each additional item. Move up a plan when it lowers your per-item cost.',
   plansFootnote:
-    'Example: 10,000 items in a month costs $1,000 on Gold ($0.10/item). At 50,000 items, still $5,000 on Gold. At 250,000 items, $12,500 on Platinum.',
+    'Example: 10,000 items in a month costs $1,000 on Gold ($0.10/item). At 50,000 items, $5,000 on Gold.',
   cta: {
-    title: 'Start free',
-    body: 'No credential needed — connect an agent and start creating. Your first 25 items each month are free, and nothing is billed until you add a card and set a cap yourself.',
+    title: 'Start without an account',
+    body: 'No credential needed — connect an agent and start creating. Work made without an account is kept for 48 hours; save it to your account to keep it.',
     // `external: false` is explicit so the renderer can read `.external` off the
     // literal \u2014 `satisfies` preserves literal types, so an omitted optional is
     // absent from the type, not undefined.

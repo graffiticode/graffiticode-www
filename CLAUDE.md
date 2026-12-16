@@ -36,8 +36,12 @@ The older `artcompiler/artcompiler-graffiticode` repository is not this site's s
   and static presentation until a real animation is requested.
 - `data/contract.ts` owns headline, subtext, storyboard, technical definition,
   creation paths, MCP setup/workflow, and endpoint facts. Metadata and discovery
-  prose use that contract. Legacy pricing data is
-  retained but has no public page; this redesign does not change billing.
+  prose use that contract. `PRICING` mirrors the console's plans (Tin, Bronze,
+  Silver, Gold) but has no public page here: the page and discovery link to the
+  console's public /pricing instead (`GET_STARTED.pricing`). Say "Plans from
+  $10 a month", never "Save from": saving trial work needs no paid plan. In
+  visible copy, say "without an account", not "free plan"; the mcp.json
+  `free_plan` field keeps its name.
 - `data/languages.json` is a curated local catalog snapshot, not a live availability
   promise. Keep example prompts in this file and use current IDs from list_languages.
 - `scripts/generate-discovery.ts` generates `public/llms.txt` and

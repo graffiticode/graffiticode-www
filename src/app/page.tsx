@@ -93,7 +93,12 @@ export default function HomePage() {
             <a href="/.well-known/mcp.json">Connection details <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <p className="retention-note">{GET_STARTED.retention}</p>
+        <p className="retention-note">
+          {GET_STARTED.retention} {GET_STARTED.pricing.text}{' '}
+          <a href={GET_STARTED.pricing.link.href}>
+            {GET_STARTED.pricing.link.label} <span aria-hidden="true">↗</span>
+          </a>
+        </p>
       </section>
     </>
   )
